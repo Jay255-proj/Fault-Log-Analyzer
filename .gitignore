@@ -1,0 +1,59 @@
+# ==============================
+# 🔒 Django + Vue 项目通用忽略文件
+# ==============================
+
+# --- 环境变量与密钥 ---
+.env
+*.secret
+*.key
+
+# --- Python 编译缓存 ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Django 数据库文件 ---
+db.sqlite3
+
+# --- 日志文件 ---
+*.log
+logs/
+*.out
+
+# --- 虚拟环境 ---
+venv/
+.env/
+env/
+log_ai/
+log_ai_env/
+*.egg-info/
+*.egg
+
+# --- 缓存与模型数据 ---
+cache/
+*.pickle
+*.pkl
+*.npy
+*.npz
+*.bin
+*.pt
+*.h5
+
+# --- Ollama / 向量数据库数据 ---
+backend/django_backend/data/vector_stores/
+backend/django_backend/data/log/
+
+# --- Node.js 前端 ---
+node_modules/
+dist/
+build/
+*.local
+
+# --- 编辑器配置 ---
+.vscode/
+.idea/
+*.swp
+
+# --- 系统文件 ---
+.DS_Store
+Thumbs.db
