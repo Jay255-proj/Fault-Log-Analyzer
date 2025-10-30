@@ -1,9 +1,3 @@
-# ========================
-# 故障日志分析系统依赖清单
-# 生成时间: $(date)
-# 环境: llama-new
-# ========================
-
 # Web框架
 Django==3.2.19
 djangorestframework==3.14.0
@@ -67,4 +61,3 @@ pydantic-settings==2.11.0
 # - httpx
 # - python-dotenv
 # - django-cors-headers
-EOF
