@@ -1,4 +1,6 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()  # 自动从项目根目录读取 .env
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -112,3 +114,14 @@ RATE_LIMIT_MAX = 5000  # 每分钟最大请求数
 RATE_LIMIT_INTERVAL = 60
 CACHE_MAX_SIZE = 200
 CACHE_EXPIRY = 300
+
+# ===============================
+# 外部服务 API Keys
+# ===============================
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+GAODE_API_KEY = os.getenv("GAODE_API_KEY", "")
+
+# 打印提示（仅开发环境用）
+if DEBUG:
+    print(f"✅ DeepSeek Key Loaded: {bool(DEEPSEEK_API_KEY)}")
+    print(f"✅ Gaode Key Loaded: {bool(GAODE_API_KEY)}")
