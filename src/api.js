@@ -1,55 +1,89 @@
 import axios from 'axios';
 
-const api = axios.create({
-  baseURL: '/api',
+// Set the base URL for your backend API
+const API_URL = 'http://localhost:8082/api'; // Update this with your actual backend URL
+
+// Create axios instance with default config
+const apiClient = axios.create({
+  baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 10000,
 });
 
-// 请求拦截器添加token
-api.interceptors.request.use(
+// Add request interceptor to include auth token if available
+apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('apiKey');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const apiKey = localStorage.getItem('apiKey');
+    if (apiKey) {
+      config.headers.Authorization = `Bearer ${apiKey}`;
     }
     return config;
   },
-  (error) => Promise.reject(error)
-);
-
-// 响应拦截器处理错误
-api.interceptors.response.use(
-  (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
-      // 未授权，清除token并跳转到登录页
-      localStorage.removeItem('apiKey');
-      window.location.href = '/login';
-    }
     return Promise.reject(error);
   }
 );
 
 export default {
-  // 登录
-  login(username, password) {
-    return api.post('/login', { username, password });
+  // Send the fault log to the backend for analysis
+  analyzeFaultLog: async (logContent) => {
+    try {
+      const response = await apiClient.post('/analyze', { log: logContent });
+      return response.data;
+    } catch (error) {
+      console.error('Error analyzing fault log:', error);
+      throw error;
+    }
   },
-  
-  // 发送聊天消息
-  chat(sessionId, userInput) {
-    return api.post('/chat', { session_id: sessionId, user_input: userInput });
+
+  // Authentication
+  login: async (username, password) => {
+    try {
+      const response = await apiClient.post('/login', { username, password });
+      return response;
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
+    }
   },
-  
-  // 获取历史记录
-  getHistory(sessionId) {
-    return api.get('/history', { params: { session_id: sessionId } });
+
+  logout: () => {
+    localStorage.removeItem('apiKey');
   },
-  
-  // 清空历史记录
-  clearHistory(sessionId) {
-    return api.delete('/history', { params: { session_id: sessionId } });
+
+  // Chat functionality
+  chat: async (sessionId, content) => {
+    try {
+      const response = await apiClient.post('/chat', {
+        session_id: sessionId,
+        user_input: content
+      });
+      return response;
+    } catch (error) {
+      console.error('Error sending message:', error);
+      throw error;
+    }
+  },
+
+  getHistory: async (sessionId) => {
+    try {
+      const response = await apiClient.get(`/history?session_id=${sessionId}`);
+      return response;
+    } catch (error) {
+      console.error('Error getting chat history:', error);
+      throw error;
+    }
+  },
+
+  clearHistory: async (sessionId) => {
+    try {
+      const response = await apiClient.delete(`/history?session_id=${sessionId}`);
+      return response;
+    } catch (error) {
+      console.error('Error clearing chat history:', error);
+      throw error;
+    }
   }
 };

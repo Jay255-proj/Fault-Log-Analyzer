@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import AnalysisForm from './components/AnalysisForm.vue';
+
 </script>
 
 <style>
