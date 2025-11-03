@@ -1,6 +1,6 @@
 <template>
   <div class="analysis-form">
-    <LogInput v-model:logContent="logContent" />
+    <LogInput v-model:logContent="logContent" ref="logInputRef" />
     
     <div class="button-container">
       <button 
@@ -8,8 +8,11 @@
         :disabled="!logContent.trim() || loading"
         class="analyze-button"
       >
-        Analyze Fault Log
+        {{ loading ? 'Analyzing...' : 'Analyze Fault Log' }}
       </button>
+    </div>
+    <div v-if="error" class="error-message">
+      <p>{{ error }}</p>
     </div>
     
     <ResultDisplay :result="result" :loading="loading" />
@@ -26,8 +29,13 @@ const logContent = ref('');
 const result = ref(null);
 const loading = ref(false);
 const error = ref('');
+const logInputRef = ref(null);
 
 const analyzeLog = async () => {
+    // Validate input first
+  if (logInputRef.value && !logInputRef.value.validateInput()) {
+    return;
+  }
   if (!logContent.value.trim()) return;
   
   loading.value = true;
@@ -73,7 +81,16 @@ const analyzeLog = async () => {
 }
 
 .analyze-button:disabled {
-  background-color: #cccccc;
+  background-color: #95a5a6;
   cursor: not-allowed;
+}
+
+.error-message {
+  margin: 15px 0;
+  padding: 10px;
+  background-color: #ffebee;
+  border: 1px solid #ffcdd2;
+  border-radius: 4px;
+  color: #c62828;
 }
 </style>
