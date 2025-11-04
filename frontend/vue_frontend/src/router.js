@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useStore } from './store';
 import Login from './views/Login.vue';
 import Chat from './views/Chat.vue';
+import AnalysisForm from './components/AnalysisForm.vue';
 
 const routes = [
   {
@@ -13,6 +14,12 @@ const routes = [
     path: '/',
     name: 'Chat',
     component: Chat,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/analysis',
+    name: 'Analysis',
+    component: AnalysisForm,
     meta: { requiresAuth: true }
   },
   {
