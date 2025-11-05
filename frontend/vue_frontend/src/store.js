@@ -66,35 +66,39 @@ export const useStore = defineStore('main', {
     
     // 从历史记录加载消息
     loadHistory(sessionId, history) {
+      console.log('loadHistory called for session:', sessionId);
+      console.log('History string from backend:', history); // <--- Add 
       this.messages[sessionId] = [];
       
       if (!history) return;
       
       const lines = history.split('\n');
       let currentMessage = null;
-      
+      let currentType = null;
+
       lines.forEach(line => {
         if (line.startsWith('用户：')) {
-          if (currentMessage) {
-            this.addMessage(sessionId, currentMessage.isUser, currentMessage.content);
+          // Save previous message
+          if (currentMessage !== null) {
+            this.addMessage(sessionId, currentType === 'user', currentMessage.trim());
           }
-          currentMessage = {
-            isUser: true,
-            content: line.replace('用户：', '').trim()
-          };
+          currentType = 'user';
+          currentMessage = line.replace('用户：', '').trim();
         } else if (line.startsWith('回复：')) {
-          if (currentMessage) {
-            this.addMessage(sessionId, currentMessage.isUser, currentMessage.content);
+          if (currentMessage !== null) {
+            this.addMessage(sessionId, currentType === 'user', currentMessage.trim());
           }
-          currentMessage = {
-            isUser: false,
-            content: line.replace('回复：', '').trim()
-          };
+          currentType = 'ai';
+          currentMessage = line.replace('回复：', '').trim();
+        } else if (currentMessage !== null) {
+          // Accumulate lines for multi-line messages
+          currentMessage += '\n' + line;
         }
       });
-      
-      if (currentMessage) {
-        this.addMessage(sessionId, currentMessage.isUser, currentMessage.content);
+
+      // Add the last message
+      if (currentMessage !== null) {
+        this.addMessage(sessionId, currentType === 'user', currentMessage.trim());
       }
     },
     

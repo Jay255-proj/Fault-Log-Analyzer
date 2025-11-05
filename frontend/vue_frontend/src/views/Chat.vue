@@ -66,6 +66,7 @@ import ChatMessage from '../components/ChatMessage.vue';
 import ChatInput from '../components/ChatInput.vue';
 
 const store = useStore();
+window.store = store;
 const router = useRouter();
 
 // 计算属性
@@ -89,8 +90,15 @@ const loadHistory = async (sessionId) => {
 };
 
 // 挂载时加载当前会话历史
+import { watch } from 'vue';
+
 onMounted(() => {
   loadHistory(currentSession.value);
+});
+
+// Watch for changes to currentSession and load history
+watch(currentSession, (newSession) => {
+  loadHistory(newSession);
 });
 
 // 处理选择会话

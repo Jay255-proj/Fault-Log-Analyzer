@@ -54,7 +54,7 @@ def login(request, data: LoginIn):
     logger.info(f"✅ 用户 {username} 登录成功，签发新API Key：{key}")
     return {"api_key": key, "expiry": settings.TOKEN_EXPIRY_SECONDS}
 
-@router.post("/chats", response={200: ChatOut, 401: ErrorResponse, 400: ErrorResponse, 500: ErrorResponse})
+@router.post("/chat", response={200: ChatOut, 401: ErrorResponse, 400: ErrorResponse, 500: ErrorResponse})
 def chat(request, data: ChatIn):
     if not request.auth:
         return 401, {"error": "请先登录获取API Key"}
@@ -102,22 +102,26 @@ def history(request, session_id: str = "default_session"):
     session = services.get_or_create_session(processed_session_id, request.auth)
     return {"history": session.context}
 
-@router.delete("/history", response={200: dict, 401: ErrorResponse})
-def clear_history(request, session_id: str = "default_session"):
+@router.post("/clear_history")
+def clear_history(request, data: dict):
+    """
+    清空指定会话的历史记录
+    """
     if not request.auth:
-        return 401, {"error": "未认证用户"}
+        return 401, {"error": "请先登录获取API Key"}
 
-    processed_session_id = (session_id or "default_session").strip()
-    session = services.get_or_create_session(processed_session_id, request.auth)
-    session.clear_context()
-    logger.info(f"🧹 用户 {request.auth} 清空 session={processed_session_id} 历史记录")
-    return {"message": "历史记录已清空"}
+    session_id = (data.get("session_id") or "default_session").strip()
+    user = request.auth
+    session = get_or_create_session(session_id, user)
+    session.context = ""
+    session.save()
+    return {"success": True}
 
 api.add_router("", router)
 
 # 新增高级分析端点
 # @router.post("/advanced-analysis", response={200: ChatOut, 401: ErrorResponse, 400: ErrorResponse, 500: ErrorResponse})
-@router.post("/chat", response={200: ChatOut, 401: ErrorResponse, 400: ErrorResponse, 500: ErrorResponse})
+# @router.post("/chat", response={200: ChatOut, 401: ErrorResponse, 400: ErrorResponse, 500: ErrorResponse})
 def advanced_analysis(request, data: ChatIn):
     """
     高级分析端点 - 使用智能Prompt工程

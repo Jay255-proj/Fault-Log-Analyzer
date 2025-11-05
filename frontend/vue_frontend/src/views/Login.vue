@@ -59,6 +59,12 @@ const handleLogin = async () => {
   try {
     const response = await api.login(username.value, password.value);
     store.setApiKey(response.data.api_key);
+    // Set currentSession to first available session or default
+    if (store.sessions && store.sessions.length > 0) {
+      store.setCurrentSession(store.sessions[0]);
+    } else {
+      store.setCurrentSession('default_session');
+    }
     router.push('/');
   } catch (err) {
     error.value = err.response?.data?.error || '登录失败，请检查用户名和密码';
