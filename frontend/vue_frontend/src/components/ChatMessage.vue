@@ -6,7 +6,8 @@
       </div>
     </div>
     <div class="message-content">
-      <div class="message-text">{{ content }}</div>
+      <MarkdownRenderer v-if="!isUser" :source="content" class="message-text" />
+      <div v-else class="message-text">{{ content }}</div>
       <div class="message-time">
         {{ formatTime(timestamp) }}
       </div>
@@ -16,6 +17,7 @@
 
 <script setup>
 import { defineProps } from 'vue';
+import MarkdownRenderer from './MarkdownRenderer.vue';
 
 const props = defineProps({
   isUser: {

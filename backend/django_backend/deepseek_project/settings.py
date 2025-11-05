@@ -85,6 +85,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # 允许前端域名（根据实际前端地址修改）
 CORS_ALLOWED_ORIGINS = [
+    "http://localhost:8082",  # Vue frontend
     "http://localhost:8090",  # 前端开发服务器地址
     "http://127.0.0.1:8090",
 ]

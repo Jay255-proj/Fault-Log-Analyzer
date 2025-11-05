@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: 'http://127.0.0.1:8081/api',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -50,6 +50,6 @@ export default {
   
   // 清空历史记录
   clearHistory(sessionId) {
-    return api.delete('/history', { params: { session_id: sessionId } });
+    return api.post('/clear_history', { session_id: sessionId });
   }
 };
