@@ -82,20 +82,3 @@ button:focus-visible {
 pre, code {
   font-family: 'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace;
 }
-
-pre {
-  background: #f5f5f5;
-  color: #222;
-  padding: 1em;
-  border-radius: 8px;
-  margin: 1em 0;
-  overflow-x: auto;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-}
-
-code {
-  background: #eee;
-  padding: 0.2em 0.4em;
-  border-radius: 4px;
-}
-

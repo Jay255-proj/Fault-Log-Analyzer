@@ -49,7 +49,7 @@ export default {
   },
   
   // 清空历史记录
-  clearHistory(sessionId) {
-    return api.post('/clear_history', { session_id: sessionId });
-  }
+clearHistory(sessionId) {
+  return api.delete('/history', { params: { session_id: sessionId } });
+}
 };

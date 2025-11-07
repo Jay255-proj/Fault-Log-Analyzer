@@ -6,12 +6,12 @@
       </div>
     </div>
     <div class="message-content">
-      <MarkdownRenderer v-if="!isUser" :source="content" class="message-text" />
-      <div v-else class="message-text">{{ content }}</div>
-      <div class="message-time">
-        {{ formatTime(timestamp) }}
-      </div>
-    </div>
+  <MarkdownRenderer v-if="!isUser" :source="content" class="message-text" />
+  <div v-else class="message-text">{{ content }}</div>
+  <div class="message-time">
+    {{ formatTime(timestamp) }}
+  </div>
+</div>
   </div>
 </template>
 
