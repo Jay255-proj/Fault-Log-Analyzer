@@ -49,31 +49,36 @@ def authenticate_user(username: str, password: str) -> Optional[User]:
 
 def create_api_key(user: User) -> str:
     """为用户创建 API 密钥"""
-    # 删除旧的 API 密钥
-    APIKey.objects.filter(user=user.username).delete()
-    
-    # 创建新的 API 密钥
+    # 改为更新现有记录，避免删除导致会话级联删除
     new_key = secrets.token_urlsafe(32)
-    api_key_obj = APIKey.objects.create(
-        user=user.username, 
-        key=new_key, 
-        expiry_time=int(time.time()) + 360000  # 设置过期时间
+    new_expiry = int(time.time()) + 360000
+
+    api_key_obj, created = APIKey.objects.get_or_create(
+        user=user.username,
+        defaults={
+            'key': new_key,
+            'expiry_time': new_expiry
+        }
     )
-    
-    logger.info(f"🔑 为用户 {user.username} 创建新的 API 密钥")
+    if not created:
+        api_key_obj.key = new_key
+        api_key_obj.expiry_time = new_expiry
+        api_key_obj.save(update_fields=['key', 'expiry_time'])
+
+    logger.info(f"🔑 为用户 {user.username} {'创建' if created else '更新'} API 密钥")
     return new_key
 
 # ==========================
 # 会话管理函数
 # ==========================
 def get_or_create_session(session_id: str, user: APIKey) -> ConversationSession:
-    """获取或创建用户会话"""
+    """获取或创建用户的对话会话"""
     session, created = ConversationSession.objects.get_or_create(
         session_id=session_id,
         user=user,
         defaults={'context': ''}
     )
-    logger.info(f"💬 用户 {user.user} {'创建' if created else '加载'} 会话 {session_id}")
+    logger.info(f"[Session Debug] User: {user.user}, session_id: {session_id}, created: {created}, session_pk: {session.pk}")
     return session
 
 def generate_cache_key(prefix: str) -> str:

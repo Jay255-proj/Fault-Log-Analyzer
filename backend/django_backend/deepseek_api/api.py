@@ -102,20 +102,16 @@ def history(request, session_id: str = "default_session"):
     session = services.get_or_create_session(processed_session_id, request.auth)
     return {"history": session.context}
 
-@router.post("/clear_history")
-def clear_history(request, data: dict):
-    """
-    清空指定会话的历史记录
-    """
+@router.delete("/history", response={200: dict, 401: ErrorResponse})
+def clear_history(request, session_id: str = "default_session"):
     if not request.auth:
-        return 401, {"error": "请先登录获取API Key"}
+        return 401, {"error": "未认证用户"}
 
-    session_id = (data.get("session_id") or "default_session").strip()
-    user = request.auth
-    session = get_or_create_session(session_id, user)
-    session.context = ""
-    session.save()
-    return {"success": True}
+    processed_session_id = (session_id or "default_session").strip()
+    session = services.get_or_create_session(processed_session_id, request.auth)
+    session.clear_context()
+    logger.info(f"🧹 用户 {request.auth} 清空 session={processed_session_id} 历史记录")
+    return {"message": "历史记录已清空"}
 
 api.add_router("", router)
 
